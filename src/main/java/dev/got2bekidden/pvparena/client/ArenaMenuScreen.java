@@ -59,7 +59,7 @@ public final class ArenaMenuScreen extends Screen {
         this.addRenderableWidget(Button.builder(
                 Component.literal("Spawn Practice Bot"),
                 button -> sendBotCommand())
-        ).bounds(center - 110, top + 180, 220, 22).build());
+                .bounds(center - 110, top + 180, 220, 22).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Close"),
                 button -> this.onClose())
