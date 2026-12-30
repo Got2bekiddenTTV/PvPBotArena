@@ -2,7 +2,6 @@ package dev.got2bekidden.pvparena.client;
 
 import dev.got2bekidden.pvparena.data.PvPKit;
 import dev.got2bekidden.pvparena.data.PvPTier;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -37,19 +36,19 @@ public final class ArenaMenuScreen extends Screen {
 
         this.addRenderableWidget(Button.builder(
                 Component.literal("Player Import — coming next"),
-                button -> Minecraft.getInstance().setScreenAndShow(new StatusScreen(this,
+                button -> this.minecraft.setScreenAndShow(new StatusScreen(this,
                         "Username and skin import is not implemented yet."))
         ).bounds(center - 110, top + 60, 220, 22).build());
 
         this.addRenderableWidget(Button.builder(
                 Component.literal("Arena Selector — coming next"),
-                button -> Minecraft.getInstance().setScreenAndShow(new StatusScreen(this,
+                button -> this.minecraft.setScreenAndShow(new StatusScreen(this,
                         "Arena generation is not implemented yet."))
         ).bounds(center - 110, top + 90, 220, 22).build());
 
         this.addRenderableWidget(Button.builder(
                 Component.literal("Spawn Bot — coming next"),
-                button -> Minecraft.getInstance().setScreenAndShow(new StatusScreen(this,
+                button -> this.minecraft.setScreenAndShow(new StatusScreen(this,
                         "Combat bot entities and AI are not implemented yet."))
         ).bounds(center - 110, top + 120, 220, 22).build());
 
