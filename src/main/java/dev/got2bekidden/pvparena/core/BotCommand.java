@@ -33,11 +33,16 @@ public final class BotCommand {
         private final UUID owner;
         private long nextAttackTick;
         private int difficulty = 6;
+        private BotStyle style = BotStyle.BALANCED;
 
         private BotState(FakePlayer player, UUID owner) {
             this.player = player;
             this.owner = owner;
         }
+    }
+
+    private enum BotStyle {
+        BALANCED, AGGRESSIVE, DEFENSIVE, COMBO, EVASIVE
     }
 
     private BotCommand() {}
@@ -68,6 +73,15 @@ public final class BotCommand {
                                         .executes(context -> setDifficulty(
                                                 context.getSource().getPlayerOrException(),
                                                 IntegerArgumentType.getInteger(context, "tier")))))
+                        .then(Commands.literal("style")
+                                .then(Commands.argument("style", StringArgumentType.word())
+                                        .suggests((context, builder) -> {
+                                            for (BotStyle style : BotStyle.values()) builder.suggest(style.name().toLowerCase());
+                                            return builder.buildFuture();
+                                        })
+                                        .executes(context -> setStyle(
+                                                context.getSource().getPlayerOrException(),
+                                                StringArgumentType.getString(context, "style")))))
                         .then(Commands.literal("remove")
                                 .executes(context -> remove(context.getSource().getPlayerOrException()))
                                 .then(Commands.literal("all")
@@ -123,18 +137,43 @@ public final class BotCommand {
                 bot.setYHeadRot(yaw);
             }
 
-            if (distance > 2.7) {
-                Vec3 horizontal = new Vec3(offset.x, 0.0, offset.z);
-                if (horizontal.lengthSqr() > 0.001) {
-                    double tierSpeed = 0.045 + state.difficulty * 0.008;
-                    Vec3 step = horizontal.normalize().scale(distance > 5.0 ? tierSpeed : tierSpeed * 0.72);
-                    bot.setDeltaMovement(step.x, bot.getDeltaMovement().y, step.z);
-                    bot.move(MoverType.SELF, bot.getDeltaMovement());
+            Vec3 horizontal = new Vec3(offset.x, 0.0, offset.z);
+            if (horizontal.lengthSqr() > 0.001) {
+                Vec3 toward = horizontal.normalize();
+                Vec3 movement = Vec3.ZERO;
+                double tierSpeed = 0.045 + state.difficulty * 0.008;
+
+                switch (state.style) {
+                    case AGGRESSIVE -> {
+                        if (distance > 2.2) movement = toward.scale(tierSpeed * 1.25);
+                    }
+                    case DEFENSIVE -> {
+                        if (distance < 3.1) movement = toward.scale(-tierSpeed * 0.8);
+                        else if (distance > 3.8) movement = toward.scale(tierSpeed * 0.85);
+                    }
+                    case EVASIVE -> {
+                        Vec3 strafe = new Vec3(-toward.z, 0.0, toward.x);
+                        double direction = ((tick / 12) % 2 == 0) ? 1.0 : -1.0;
+                        movement = toward.scale(distance > 3.0 ? tierSpeed * 0.75 : 0.0)
+                                .add(strafe.scale(tierSpeed * direction * 0.9));
+                    }
+                    case COMBO, BALANCED -> {
+                        if (distance > 2.7) movement = toward.scale(distance > 5.0 ? tierSpeed : tierSpeed * 0.72);
+                    }
                 }
-            } else if (tick >= state.nextAttackTick) {
+
+                bot.setDeltaMovement(movement.x, bot.getDeltaMovement().y, movement.z);
+                if (movement.lengthSqr() > 0.0001) bot.move(MoverType.SELF, bot.getDeltaMovement());
+            }
+
+            double attackRange = state.style == BotStyle.AGGRESSIVE ? 2.9 : 3.2;
+            if (distance <= attackRange && tick >= state.nextAttackTick) {
                 bot.attack(target);
                 bot.swing(InteractionHand.MAIN_HAND);
-                state.nextAttackTick = tick + Math.max(5, 19 - state.difficulty);
+                int cooldown = Math.max(5, 19 - state.difficulty);
+                if (state.style == BotStyle.COMBO) cooldown = Math.max(4, cooldown - 3);
+                if (state.style == BotStyle.DEFENSIVE) cooldown += 4;
+                state.nextAttackTick = tick + cooldown;
             }
             return false;
         });
@@ -151,6 +190,29 @@ public final class BotCommand {
         int count = changed;
         owner.sendSystemMessage(Component.literal(
                 "Set " + count + " practice bot(s) to difficulty tier " + tier + " (1=beginner, 12=hardest)."));
+        return 1;
+    }
+
+    private static int setStyle(ServerPlayer owner, String requestedStyle) {
+        BotStyle style;
+        try {
+            style = BotStyle.valueOf(requestedStyle.toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            owner.sendSystemMessage(Component.literal(
+                    "Unknown style. Choose: balanced, aggressive, defensive, combo, evasive."));
+            return 0;
+        }
+
+        int changed = 0;
+        for (BotState state : BOTS.values()) {
+            if (state.owner.equals(owner.getUUID()) && state.player.isAlive()) {
+                state.style = style;
+                changed++;
+            }
+        }
+        int count = changed;
+        owner.sendSystemMessage(Component.literal(
+                "Set " + count + " practice bot(s) to " + style.name().toLowerCase(java.util.Locale.ROOT) + " style."));
         return 1;
     }
 
