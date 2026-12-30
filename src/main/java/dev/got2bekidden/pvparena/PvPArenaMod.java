@@ -1,0 +1,15 @@
+package dev.got2bekidden.pvparena;
+
+import net.fabricmc.api.ModInitializer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public final class PvPArenaMod implements ModInitializer {
+    public static final String MOD_ID = "pvparena";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    @Override
+    public void onInitialize() {
+        LOGGER.info("PvP Bot Arena initialized.");
+    }
+}
