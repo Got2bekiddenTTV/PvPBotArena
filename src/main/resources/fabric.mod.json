@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "pvparena",
+  "version": "$"+"{version}",
+  "name": "PvP Bot Arena",
+  "description": "A Minecraft PvP training arena with configurable kits, tiers, and player-profile imports.",
+  "authors": ["Got2bekiddenTTV"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.got2bekidden.pvparena.PvPArenaMod"],
+    "client": ["dev.got2bekidden.pvparena.client.PvPArenaClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.4.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
