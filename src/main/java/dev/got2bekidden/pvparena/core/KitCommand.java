@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Items;
 
 /**
@@ -114,7 +115,8 @@ public final class KitCommand {
     private static void add(ServerPlayer player, Item item, int count) {
         ItemStack stack = new ItemStack(item, count);
         if (!player.getInventory().add(stack)) {
-            player.drop(stack, false);
+            player.level().addFreshEntity(new ItemEntity(
+                    player.level(), player.getX(), player.getY(), player.getZ(), stack));
         }
     }
 }
