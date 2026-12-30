@@ -20,6 +20,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -36,7 +37,7 @@ public final class BotCommand {
         private final UUID owner;
         private long nextAttackTick;
         private int difficulty = 6;
-        private BotStyle style = BotStyle.BALANCED;
+        private BotStyle style = randomStyle();
 
         private BotState(FakePlayer player, UUID owner) {
             this.player = player;
@@ -80,6 +81,7 @@ public final class BotCommand {
                                 .then(Commands.argument("style", StringArgumentType.word())
                                         .suggests((context, builder) -> {
                                             for (BotStyle style : BotStyle.values()) builder.suggest(style.name().toLowerCase());
+                                            builder.suggest("random");
                                             return builder.buildFuture();
                                         })
                                         .executes(context -> setStyle(
@@ -211,21 +213,29 @@ public final class BotCommand {
             style = BotStyle.valueOf(requestedStyle.toUpperCase(java.util.Locale.ROOT));
         } catch (IllegalArgumentException exception) {
             owner.sendSystemMessage(Component.literal(
-                    "Unknown style. Choose: balanced, aggressive, defensive, combo, evasive."));
+                    "Unknown style. Choose: random, balanced, aggressive, defensive, combo, evasive."));
             return 0;
         }
 
         int changed = 0;
         for (BotState state : BOTS.values()) {
             if (state.owner.equals(owner.getUUID()) && state.player.isAlive()) {
-                state.style = style;
+                state.style = requestedStyle.equalsIgnoreCase("random") ? randomStyle() : style;
                 changed++;
             }
         }
         int count = changed;
+        String description = requestedStyle.equalsIgnoreCase("random")
+                ? "randomized independently across all five styles"
+                : style.name().toLowerCase(java.util.Locale.ROOT);
         owner.sendSystemMessage(Component.literal(
-                "Set " + count + " practice bot(s) to " + style.name().toLowerCase(java.util.Locale.ROOT) + " style."));
+                "Updated " + count + " practice bot(s): " + description + "."));
         return 1;
+    }
+
+    private static BotStyle randomStyle() {
+        BotStyle[] styles = BotStyle.values();
+        return styles[ThreadLocalRandom.current().nextInt(styles.length)];
     }
 
     private static int list(ServerPlayer owner) {
