@@ -1,5 +1,6 @@
 package dev.got2bekidden.pvparena;
 
+import dev.got2bekidden.pvparena.core.KitCommand;
 import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,6 +11,7 @@ public final class PvPArenaMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        LOGGER.info("PvP Bot Arena initialized.");
+        KitCommand.register();
+        LOGGER.info("PvP Bot Arena initialized. Registered /kit.");
     }
 }
