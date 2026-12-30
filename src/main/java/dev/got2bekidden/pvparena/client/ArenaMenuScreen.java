@@ -57,14 +57,20 @@ public final class ArenaMenuScreen extends Screen {
         ).bounds(center - 110, top + 150, 220, 22).build());
 
         this.addRenderableWidget(Button.builder(
-                Component.literal("Spawn Bot — coming next"),
-                button -> this.minecraft.setScreenAndShow(new StatusScreen(this,
-                        "Combat decision logic exists, but a controllable Minecraft bot entity is not yet implemented."))
+                Component.literal("Spawn Practice Bot"),
+                button -> sendBotCommand())
         ).bounds(center - 110, top + 180, 220, 22).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Close"),
                 button -> this.onClose())
                 .bounds(center - 110, top + 210, 220, 22).build());
+    }
+
+    private void sendBotCommand() {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player != null && client.getConnection() != null) {
+            client.getConnection().sendCommand("pvpbot spawn ArenaBot");
+        }
     }
 
     private void sendKitCommand() {
