@@ -15,11 +15,9 @@ public final class PvPArenaClient implements ClientModInitializer {
     public void onInitializeClient() {
         openMenuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.pvparena.open_menu",
-                InputConstants.Type.KEYSYM,
                 InputConstants.KEY_O,
                 KeyMapping.Category.MISC
         ));
-
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.consumeClick()) {
                 Minecraft.getInstance().setScreenAndShow(new ArenaMenuScreen());
