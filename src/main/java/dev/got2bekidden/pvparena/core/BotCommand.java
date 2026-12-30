@@ -12,6 +12,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
@@ -57,7 +60,7 @@ public final class BotCommand {
                 dispatcher.register(Commands.literal("pvpbot")
                         .executes(context -> {
                             context.getSource().sendSuccess(() -> Component.literal(
-                                    "PvP Bot Arena: /pvpbot spawn [name], /pvpbot list, /pvpbot remove"), false);
+                                    "PvP Bot Arena: /pvpbot spawn [name], /pvpbot difficulty <1-12>, /pvpbot style <balanced|aggressive|defensive|combo|evasive>, /pvpbot list, /pvpbot remove"), false);
                             return 1;
                         })
                         .then(Commands.literal("spawn")
@@ -106,6 +109,7 @@ public final class BotCommand {
         bot.setCustomName(Component.literal(requestedName));
         bot.setCustomNameVisible(true);
         bot.setHealth(bot.getMaxHealth());
+        equipStarterLoadout(bot);
 
         if (!level.addFreshEntity(bot)) {
             owner.sendSystemMessage(Component.literal("Could not add the bot to this world."));
@@ -115,6 +119,14 @@ public final class BotCommand {
         BOTS.put(uuid, new BotState(bot, owner.getUUID()));
         owner.sendSystemMessage(Component.literal("Spawned " + requestedName + ". It will now pursue and attack you."));
         return 1;
+    }
+
+    private static void equipStarterLoadout(FakePlayer bot) {
+        bot.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SWORD));
+        bot.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
+        bot.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+        bot.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
+        bot.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.DIAMOND_BOOTS));
     }
 
     private static void tickBots(MinecraftServer server) {
