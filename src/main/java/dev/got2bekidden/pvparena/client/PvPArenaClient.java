@@ -13,9 +13,10 @@ public final class PvPArenaClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        // F6 avoids the user's existing O-key friend-list binding.
         openMenuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.pvparena.open_menu",
-                InputConstants.KEY_O,
+                InputConstants.KEY_F6,
                 KeyMapping.Category.MISC
         ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -23,6 +24,6 @@ public final class PvPArenaClient implements ClientModInitializer {
                 Minecraft.getInstance().setScreenAndShow(new ArenaMenuScreen());
             }
         });
-        PvPArenaMod.LOGGER.info("PvP Bot Arena client ready. Press O to open the menu.");
+        PvPArenaMod.LOGGER.info("PvP Bot Arena client ready. Press F6 to open the menu.");
     }
 }
