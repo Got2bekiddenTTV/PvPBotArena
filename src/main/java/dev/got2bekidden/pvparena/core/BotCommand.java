@@ -2,6 +2,7 @@ package dev.got2bekidden.pvparena.core;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -31,6 +32,7 @@ public final class BotCommand {
         private final FakePlayer player;
         private final UUID owner;
         private long nextAttackTick;
+        private int difficulty = 6;
 
         private BotState(FakePlayer player, UUID owner) {
             this.player = player;
@@ -61,6 +63,11 @@ public final class BotCommand {
                                                 StringArgumentType.getString(context, "name")))))
                         .then(Commands.literal("list")
                                 .executes(context -> list(context.getSource().getPlayerOrException())))
+                        .then(Commands.literal("difficulty")
+                                .then(Commands.argument("tier", IntegerArgumentType.integer(1, 12))
+                                        .executes(context -> setDifficulty(
+                                                context.getSource().getPlayerOrException(),
+                                                IntegerArgumentType.getInteger(context, "tier")))))
                         .then(Commands.literal("remove")
                                 .executes(context -> remove(context.getSource().getPlayerOrException()))
                                 .then(Commands.literal("all")
@@ -119,17 +126,32 @@ public final class BotCommand {
             if (distance > 2.7) {
                 Vec3 horizontal = new Vec3(offset.x, 0.0, offset.z);
                 if (horizontal.lengthSqr() > 0.001) {
-                    Vec3 step = horizontal.normalize().scale(distance > 5.0 ? 0.105 : 0.075);
+                    double tierSpeed = 0.045 + state.difficulty * 0.008;
+                    Vec3 step = horizontal.normalize().scale(distance > 5.0 ? tierSpeed : tierSpeed * 0.72);
                     bot.setDeltaMovement(step.x, bot.getDeltaMovement().y, step.z);
                     bot.move(MoverType.SELF, bot.getDeltaMovement());
                 }
             } else if (tick >= state.nextAttackTick) {
                 bot.attack(target);
                 bot.swing(InteractionHand.MAIN_HAND);
-                state.nextAttackTick = tick + 12;
+                state.nextAttackTick = tick + Math.max(5, 19 - state.difficulty);
             }
             return false;
         });
+    }
+
+    private static int setDifficulty(ServerPlayer owner, int tier) {
+        int changed = 0;
+        for (BotState state : BOTS.values()) {
+            if (state.owner.equals(owner.getUUID()) && state.player.isAlive()) {
+                state.difficulty = tier;
+                changed++;
+            }
+        }
+        int count = changed;
+        owner.sendSystemMessage(Component.literal(
+                "Set " + count + " practice bot(s) to difficulty tier " + tier + " (1=beginner, 12=hardest)."));
+        return 1;
     }
 
     private static int list(ServerPlayer owner) {
