@@ -20,7 +20,7 @@ This is the initial project foundation, not a complete playable PvP simulator:
 Buttons for unfinished features intentionally display a status message.
 
 ## Build
-Requirements: JDK 25 and Gradle. Open this repository in IntelliJ IDEA, let Gradle sync, then run:
+Requirements: JDK 25 and Gradle 9.8. Fabric's 26.4 setup guidance recommends Loom 1.19 and Loader 0.20.1. Open this repository in IntelliJ IDEA, let Gradle sync, then run:
 
 ```powershell
 gradle build
@@ -34,7 +34,7 @@ Install Fabric Loader for Minecraft 26.4.1 and the matching Fabric API, then cop
 - Minecraft: 26.4.1
 - Fabric Loader: 0.20.1
 - Fabric API: 0.170.1+26.4.1
-- Fabric Loom: 1.20-SNAPSHOT
+- Fabric Loom: 1.19-SNAPSHOT
 - Java: 25
 
 The source has been committed to GitHub but has not yet been compiled or launched in Minecraft. The first local build is the compatibility check.
