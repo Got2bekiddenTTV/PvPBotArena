@@ -4,31 +4,53 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * First live bot adapter: creates real server-side FakePlayer instances.
- * Combat behaviour and public skin application are layered onto this adapter next.
+ * Server-side practice opponents. FakePlayer supplies a real player entity and
+ * equipment/inventory model; this manager supplies the first live combat loop.
  */
 public final class BotCommand {
-    private static final Map<UUID, FakePlayer> BOTS = new ConcurrentHashMap<>();
+    private static final Map<UUID, BotState> BOTS = new ConcurrentHashMap<>();
+    private static boolean tickHookRegistered;
+
+    private static final class BotState {
+        private final FakePlayer player;
+        private final UUID owner;
+        private long nextAttackTick;
+
+        private BotState(FakePlayer player, UUID owner) {
+            this.player = player;
+            this.owner = owner;
+        }
+    }
 
     private BotCommand() {}
 
     public static void register() {
+        if (!tickHookRegistered) {
+            ServerTickEvents.END_SERVER_TICK.register(BotCommand::tickBots);
+            tickHookRegistered = true;
+        }
+
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, environment) ->
                 dispatcher.register(Commands.literal("pvpbot")
                         .executes(context -> {
                             context.getSource().sendSuccess(() -> Component.literal(
-                                    "PvP Bot Arena: use /pvpbot spawn [name] or /pvpbot remove"), false);
+                                    "PvP Bot Arena: /pvpbot spawn [name], /pvpbot list, /pvpbot remove"), false);
                             return 1;
                         })
                         .then(Commands.literal("spawn")
@@ -37,8 +59,12 @@ public final class BotCommand {
                                         .executes(context -> spawn(
                                                 context.getSource().getPlayerOrException(),
                                                 StringArgumentType.getString(context, "name")))))
+                        .then(Commands.literal("list")
+                                .executes(context -> list(context.getSource().getPlayerOrException())))
                         .then(Commands.literal("remove")
-                                .executes(context -> remove(context.getSource().getPlayerOrException())))
+                                .executes(context -> remove(context.getSource().getPlayerOrException()))
+                                .then(Commands.literal("all")
+                                        .executes(context -> remove(context.getSource().getPlayerOrException()))))
                 ));
     }
 
@@ -50,9 +76,8 @@ public final class BotCommand {
 
         ServerLevel level = owner.serverLevel();
         UUID uuid = UUID.randomUUID();
-        GameProfile profile = new GameProfile(uuid, requestedName);
-        FakePlayer bot = FakePlayer.get(level, profile);
-        var look = owner.getLookAngle();
+        FakePlayer bot = FakePlayer.get(level, new GameProfile(uuid, requestedName));
+        Vec3 look = owner.getLookAngle();
         bot.setPos(owner.getX() + look.x * 2.0, owner.getY(), owner.getZ() + look.z * 2.0);
         bot.setYRot(owner.getYRot() + 180.0F);
         bot.setXRot(0.0F);
@@ -66,23 +91,67 @@ public final class BotCommand {
             return 0;
         }
 
-        BOTS.put(uuid, bot);
-        owner.sendSystemMessage(Component.literal("Spawned practice bot " + requestedName + "."));
+        BOTS.put(uuid, new BotState(bot, owner.getUUID()));
+        owner.sendSystemMessage(Component.literal("Spawned " + requestedName + ". It will now pursue and attack you."));
+        return 1;
+    }
+
+    private static void tickBots(MinecraftServer server) {
+        long tick = server.overworld().getGameTime();
+        BOTS.entrySet().removeIf(entry -> {
+            BotState state = entry.getValue();
+            FakePlayer bot = state.player;
+            ServerPlayer target = server.getPlayerList().getPlayer(state.owner);
+            if (!bot.isAlive() || bot.isRemoved() || target == null || !target.isAlive()
+                    || target.level() != bot.level()) {
+                if (!bot.isRemoved()) bot.discard();
+                return true;
+            }
+
+            Vec3 offset = target.position().subtract(bot.position());
+            double distance = offset.length();
+            if (distance > 0.001) {
+                float yaw = (float) (Math.toDegrees(Math.atan2(offset.z, offset.x)) - 90.0);
+                bot.setYRot(yaw);
+                bot.setYHeadRot(yaw);
+            }
+
+            if (distance > 2.7) {
+                Vec3 horizontal = new Vec3(offset.x, 0.0, offset.z);
+                if (horizontal.lengthSqr() > 0.001) {
+                    Vec3 step = horizontal.normalize().scale(distance > 5.0 ? 0.105 : 0.075);
+                    bot.setDeltaMovement(step.x, bot.getDeltaMovement().y, step.z);
+                    bot.move(MoverType.SELF, bot.getDeltaMovement());
+                }
+            } else if (tick >= state.nextAttackTick) {
+                bot.attack(target);
+                bot.swing(InteractionHand.MAIN_HAND);
+                state.nextAttackTick = tick + 12;
+            }
+            return false;
+        });
+    }
+
+    private static int list(ServerPlayer owner) {
+        long count = BOTS.values().stream()
+                .filter(state -> state.owner.equals(owner.getUUID()) && state.player.isAlive())
+                .count();
+        owner.sendSystemMessage(Component.literal("You have " + count + " active practice bot(s)."));
         return 1;
     }
 
     private static int remove(ServerPlayer owner) {
         int removed = 0;
         for (var entry : BOTS.entrySet()) {
-            FakePlayer bot = entry.getValue();
-            if (bot.level() == owner.level() && bot.distanceToSqr(owner) < 96.0 * 96.0) {
-                bot.discard();
+            BotState state = entry.getValue();
+            if (state.owner.equals(owner.getUUID())) {
+                state.player.discard();
                 BOTS.remove(entry.getKey());
                 removed++;
             }
         }
         int count = removed;
-        owner.sendSystemMessage(Component.literal("Removed " + count + " nearby PvP practice bot(s)."));
+        owner.sendSystemMessage(Component.literal("Removed " + count + " of your practice bot(s)."));
         return count;
     }
 }
