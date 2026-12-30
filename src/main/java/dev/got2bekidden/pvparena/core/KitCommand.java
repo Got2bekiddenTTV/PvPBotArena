@@ -1,22 +1,23 @@
 package dev.got2bekidden.pvparena.core;
 
-import com.mojang.brigadier.CommandDispatcher;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Items;
 
 /**
- * Server-authoritative /kit command. Items are added to the player's inventory;
- * existing inventory contents are never silently deleted.
+ * Server-authoritative PVPHQ-inspired practice loadouts.
+ * These are original approximation presets, not copied server inventory data.
  */
 public final class KitCommand {
     private KitCommand() {}
+
+    private record Entry(Item item, int count) {}
 
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, environment) -> {
@@ -24,43 +25,62 @@ public final class KitCommand {
                     .executes(context -> give(context.getSource(), "smp"))
                     .then(Commands.literal("list").executes(context -> {
                         context.getSource().sendSuccess(() -> Component.literal(
-                                "Kits: smp, diamond_smp, uhc, neth_pot, diamond_pot, sword_axe"), false);
+                                "Kits: sword, axe, mace, spear, spear_mace, uhc, neth_pot, pot, smp, diasmp, money_smp, vanilla, cart"), false);
                         return 1;
                     }));
 
-            root.then(kit("smp"));
-            root.then(kit("diamond_smp"));
-            root.then(kit("uhc"));
-            root.then(kit("neth_pot"));
-            root.then(kit("diamond_pot"));
-            root.then(kit("sword_axe"));
+            for (String id : new String[]{"sword", "axe", "mace", "spear", "spear_mace",
+                    "uhc", "neth_pot", "pot", "smp", "diasmp", "money_smp", "vanilla", "cart",
+                    "diamond_smp", "diamond_pot", "sword_axe"}) {
+                root.then(Commands.literal(id).executes(context -> give(context.getSource(), id)));
+            }
             dispatcher.register(root);
         });
     }
 
-    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> kit(String id) {
-        return Commands.literal(id).executes(context -> give(context.getSource(), id));
-    }
-
-    private static int give(CommandSourceStack source, String kitId) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+    private static int give(CommandSourceStack source, String id)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
-        switch (kitId) {
-            case "smp" -> {
-                add(player, Items.DIAMOND_SWORD, 1);
-                add(player, Items.BOW, 1);
-                add(player, Items.ARROW, 32);
-                add(player, Items.SHIELD, 1);
-                add(player, Items.GOLDEN_APPLE, 8);
-                add(player, Items.WATER_BUCKET, 1);
-            }
-            case "diamond_smp" -> {
+        boolean diamond = true;
+        switch (id) {
+            case "sword" -> {
                 armor(player, true);
                 add(player, Items.DIAMOND_SWORD, 1);
-                add(player, Items.DIAMOND_PICKAXE, 1);
                 add(player, Items.GOLDEN_APPLE, 8);
                 add(player, Items.WATER_BUCKET, 1);
             }
+            case "axe" -> {
+                armor(player, true);
+                add(player, Items.DIAMOND_AXE, 1);
+                add(player, Items.SHIELD, 1);
+                add(player, Items.GOLDEN_APPLE, 8);
+            }
+            case "mace" -> {
+                armor(player, true);
+                add(player, Items.MACE, 1);
+                add(player, Items.WIND_CHARGE, 16);
+                add(player, Items.ENDER_PEARL, 8);
+                add(player, Items.GOLDEN_APPLE, 8);
+            }
+            case "spear" -> {
+                armor(player, true);
+                add(player, Items.TRIDENT, 1);
+                add(player, Items.SHIELD, 1);
+                add(player, Items.ENDER_PEARL, 8);
+                add(player, Items.GOLDEN_APPLE, 8);
+            }
+            case "spear_mace" -> {
+                armor(player, true);
+                add(player, Items.TRIDENT, 1);
+                add(player, Items.MACE, 1);
+                add(player, Items.WIND_CHARGE, 16);
+                add(player, Items.ENDER_PEARL, 8);
+            }
             case "uhc" -> {
+                add(player, Items.IRON_HELMET, 1);
+                add(player, Items.IRON_CHESTPLATE, 1);
+                add(player, Items.IRON_LEGGINGS, 1);
+                add(player, Items.IRON_BOOTS, 1);
                 add(player, Items.DIAMOND_SWORD, 1);
                 add(player, Items.BOW, 1);
                 add(player, Items.ARROW, 32);
@@ -72,14 +92,50 @@ public final class KitCommand {
                 armor(player, false);
                 add(player, Items.NETHERITE_SWORD, 1);
                 add(player, Items.ENDER_PEARL, 16);
-                add(player, Items.SPLASH_POTION, 8);
+                add(player, Items.OBSIDIAN, 32);
+                add(player, Items.END_CRYSTAL, 16);
+                add(player, Items.TOTEM_OF_UNDYING, 1);
                 add(player, Items.GOLDEN_APPLE, 8);
             }
-            case "diamond_pot" -> {
+            case "pot", "diamond_pot" -> {
                 armor(player, true);
                 add(player, Items.DIAMOND_SWORD, 1);
                 add(player, Items.ENDER_PEARL, 16);
-                add(player, Items.SPLASH_POTION, 8);
+                add(player, Items.GOLDEN_APPLE, 8);
+                add(player, Items.SHIELD, 1);
+            }
+            case "smp", "money_smp" -> {
+                armor(player, true);
+                add(player, Items.DIAMOND_SWORD, 1);
+                add(player, Items.DIAMOND_AXE, 1);
+                add(player, Items.BOW, 1);
+                add(player, Items.ARROW, 32);
+                add(player, Items.SHIELD, 1);
+                add(player, Items.GOLDEN_APPLE, 8);
+                add(player, Items.WATER_BUCKET, 1);
+            }
+            case "diasmp", "diamond_smp" -> {
+                armor(player, true);
+                add(player, Items.DIAMOND_SWORD, 1);
+                add(player, Items.DIAMOND_PICKAXE, 1);
+                add(player, Items.DIAMOND_AXE, 1);
+                add(player, Items.GOLDEN_APPLE, 8);
+                add(player, Items.WATER_BUCKET, 1);
+            }
+            case "vanilla" -> {
+                armor(player, false);
+                add(player, Items.IRON_SWORD, 1);
+                add(player, Items.BOW, 1);
+                add(player, Items.ARROW, 32);
+                add(player, Items.GOLDEN_APPLE, 4);
+                add(player, Items.WATER_BUCKET, 1);
+            }
+            case "cart" -> {
+                armor(player, true);
+                add(player, Items.DIAMOND_SWORD, 1);
+                add(player, Items.TNT_MINECART, 16);
+                add(player, Items.RAIL, 64);
+                add(player, Items.FLINT_AND_STEEL, 1);
                 add(player, Items.GOLDEN_APPLE, 8);
             }
             case "sword_axe" -> {
@@ -94,7 +150,8 @@ public final class KitCommand {
                 return 0;
             }
         }
-        source.sendSuccess(() -> Component.literal("PvP Bot Arena: gave you the " + kitId + " kit."), false);
+        source.sendSuccess(() -> Component.literal(
+                "PvP Bot Arena: gave you the " + id + " practice kit. Existing inventory was preserved."), false);
         return 1;
     }
 
