@@ -27,4 +27,4 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Build mod
-        run: ./gradlew clean build --no-daemon --console=plain
+        run: gradle clean build --no-daemon --console=plain
