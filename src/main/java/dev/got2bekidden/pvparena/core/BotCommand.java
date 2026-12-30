@@ -61,7 +61,7 @@ public final class BotCommand {
                 dispatcher.register(Commands.literal("pvpbot")
                         .executes(context -> {
                             context.getSource().sendSuccess(() -> Component.literal(
-                                    "PvP Bot Arena: /pvpbot spawn [name], /pvpbot difficulty <1-12>, /pvpbot style <balanced|aggressive|defensive|combo|evasive>, /pvpbot list, /pvpbot remove"), false);
+                                    "PvP Bot Arena: /pvpbot spawn [name], /pvpbot difficulty <1-12>, /pvpbot style <random|balanced|aggressive|defensive|combo|evasive>, /pvpbot list, /pvpbot remove"), false);
                             return 1;
                         })
                         .then(Commands.literal("spawn")
@@ -208,24 +208,27 @@ public final class BotCommand {
     }
 
     private static int setStyle(ServerPlayer owner, String requestedStyle) {
-        BotStyle style;
-        try {
-            style = BotStyle.valueOf(requestedStyle.toUpperCase(java.util.Locale.ROOT));
-        } catch (IllegalArgumentException exception) {
-            owner.sendSystemMessage(Component.literal(
-                    "Unknown style. Choose: random, balanced, aggressive, defensive, combo, evasive."));
-            return 0;
+        boolean randomize = requestedStyle.equalsIgnoreCase("random");
+        BotStyle style = null;
+        if (!randomize) {
+            try {
+                style = BotStyle.valueOf(requestedStyle.toUpperCase(java.util.Locale.ROOT));
+            } catch (IllegalArgumentException exception) {
+                owner.sendSystemMessage(Component.literal(
+                        "Unknown style. Choose: random, balanced, aggressive, defensive, combo, evasive."));
+                return 0;
+            }
         }
 
         int changed = 0;
         for (BotState state : BOTS.values()) {
             if (state.owner.equals(owner.getUUID()) && state.player.isAlive()) {
-                state.style = requestedStyle.equalsIgnoreCase("random") ? randomStyle() : style;
+                state.style = randomize ? randomStyle() : style;
                 changed++;
             }
         }
         int count = changed;
-        String description = requestedStyle.equalsIgnoreCase("random")
+        String description = randomize
                 ? "randomized independently across all five styles"
                 : style.name().toLowerCase(java.util.Locale.ROOT);
         owner.sendSystemMessage(Component.literal(
