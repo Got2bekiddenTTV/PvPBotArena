@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "kits": [
+    {
+      "id": "smp",
+      "name": "SMP",
+      "description": "Survival-style combat with balanced gear."
+    },
+    {
+      "id": "diamond_smp",
+      "name": "Diamond SMP",
+      "description": "Diamond armor and survival combat."
+    },
+    {
+      "id": "uhc",
+      "name": "UHC",
+      "description": "Limited healing and high-stakes combat."
+    },
+    {
+      "id": "neth_pot",
+      "name": "Neth Pot",
+      "description": "Netherite armor with potion-focused combat."
+    },
+    {
+      "id": "diamond_pot",
+      "name": "Diamond Pot",
+      "description": "Diamond armor with potion-focused combat."
+    },
+    {
+      "id": "sword_axe",
+      "name": "Sword & Axe",
+      "description": "Sword pressure and axe punish windows."
+    }
+  ],
+  "tiers": [
+    {
+      "id": "lt6",
+      "name": "LT6",
+      "rank": 1
+    },
+    {
+      "id": "ht6",
+      "name": "HT6",
+      "rank": 2
+    },
+    {
+      "id": "lt5",
+      "name": "LT5",
+      "rank": 3
+    },
+    {
+      "id": "ht5",
+      "name": "HT5",
+      "rank": 4
+    },
+    {
+      "id": "lt4",
+      "name": "LT4",
+      "rank": 5
+    },
+    {
+      "id": "ht4",
+      "name": "HT4",
+      "rank": 6
+    },
+    {
+      "id": "lt3",
+      "name": "LT3",
+      "rank": 7
+    },
+    {
+      "id": "ht3",
+      "name": "HT3",
+      "rank": 8
+    },
+    {
+      "id": "lt2",
+      "name": "LT2",
+      "rank": 9
+    },
+    {
+      "id": "ht2",
+      "name": "HT2",
+      "rank": 10
+    },
+    {
+      "id": "lt1",
+      "name": "LT1",
+      "rank": 11
+    },
+    {
+      "id": "ht1",
+      "name": "HT1",
+      "rank": 12
+    }
+  ],
+  "botStyles": [
+    {
+      "id": "balanced",
+      "name": "Balanced",
+      "traits": [
+        "adaptive_spacing",
+        "mixed_pressure"
+      ]
+    },
+    {
+      "id": "aggressive",
+      "name": "Aggressive",
+      "traits": [
+        "high_pressure",
+        "close_distance"
+      ]
+    },
+    {
+      "id": "defensive",
+      "name": "Defensive",
+      "traits": [
+        "spacing",
+        "punish"
+      ]
+    },
+    {
+      "id": "combo",
+      "name": "Combo Specialist",
+      "traits": [
+        "sprint_reset",
+        "combo_tracking"
+      ]
+    },
+    {
+      "id": "evasive",
+      "name": "Evasive",
+      "traits": [
+        "strafing",
+        "disengage"
+      ]
+    },
+    {
+      "id": "crystal",
+      "name": "Crystal Specialist",
+      "traits": [
+        "crystal_placement",
+        "explosion_safety"
+      ]
+    }
+  ],
+  "arenas": [
+    {
+      "id": "coliseum",
+      "name": "PvP Coliseum",
+      "theme": "classic"
+    },
+    {
+      "id": "castle",
+      "name": "Castle",
+      "theme": "medieval"
+    },
+    {
+      "id": "nether",
+      "name": "Nether",
+      "theme": "nether"
+    },
+    {
+      "id": "sky",
+      "name": "Sky Islands",
+      "theme": "floating"
+    },
+    {
+      "id": "uhc_forest",
+      "name": "UHC Forest",
+      "theme": "overworld"
+    }
+  ],
+  "training": [
+    {
+      "id": "aim",
+      "name": "Aim & Tracking"
+    },
+    {
+      "id": "combos",
+      "name": "Combo Practice"
+    },
+    {
+      "id": "movement",
+      "name": "Movement & Strafing"
+    },
+    {
+      "id": "block_clutch",
+      "name": "Block Clutch"
+    },
+    {
+      "id": "mlg",
+      "name": "MLG Water Bucket"
+    },
+    {
+      "id": "crystal",
+      "name": "Crystal PvP"
+    },
+    {
+      "id": "bridging",
+      "name": "Bridging"
+    },
+    {
+      "id": "reaction",
+      "name": "Reaction Time"
+    }
+  ],
+  "stats": [
+    "wins",
+    "losses",
+    "kills",
+    "deaths",
+    "kd_ratio",
+    "accuracy",
+    "damage_dealt",
+    "damage_received",
+    "average_fight_ticks",
+    "win_streak",
+    "best_win_streak"
+  ],
+  "progression": {
+    "rating": "elo",
+    "startingRating": 1000,
+    "placementMatches": 10,
+    "divisions": [
+      "Bronze",
+      "Silver",
+      "Gold",
+      "Platinum",
+      "Diamond",
+      "Master"
+    ]
+  },
+  "privacy": {
+    "profileLookup": "public-profile-only",
+    "neverRequestCredentials": true,
+    "neverImpersonateAccounts": true
+  }
+}
