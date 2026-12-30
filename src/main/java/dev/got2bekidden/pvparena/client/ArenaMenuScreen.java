@@ -35,33 +35,38 @@ public final class ArenaMenuScreen extends Screen {
                 }).bounds(center - 110, top + 30, 220, 22).build());
 
         this.addRenderableWidget(Button.builder(
+                Component.literal("Open Kit Presets"),
+                button -> this.minecraft.setScreenAndShow(new KitEditorScreen(this)))
+                .bounds(center - 110, top + 60, 220, 22).build());
+
+        this.addRenderableWidget(Button.builder(
                 Component.literal("Player Import — coming next"),
                 button -> this.minecraft.setScreenAndShow(new StatusScreen(this,
-                        "Username and skin import is not implemented yet."))
-        ).bounds(center - 110, top + 60, 220, 22).build());
+                        "Public username and skin lookup logic exists, but it is not yet connected to a player-model bot."))
+        ).bounds(center - 110, top + 90, 220, 22).build());
 
         this.addRenderableWidget(Button.builder(
                 Component.literal("Arena Selector — coming next"),
                 button -> this.minecraft.setScreenAndShow(new StatusScreen(this,
-                        "Arena generation is not implemented yet."))
-        ).bounds(center - 110, top + 90, 220, 22).build());
+                        "Arena templates exist, but world generation and arena editing are not yet connected."))
+        ).bounds(center - 110, top + 120, 220, 22).build());
 
         this.addRenderableWidget(Button.builder(
                 Component.literal("Spawn Bot — coming next"),
                 button -> this.minecraft.setScreenAndShow(new StatusScreen(this,
-                        "Combat bot entities and AI are not implemented yet."))
-        ).bounds(center - 110, top + 120, 220, 22).build());
+                        "Combat decision logic exists, but a controllable Minecraft bot entity is not yet implemented."))
+        ).bounds(center - 110, top + 150, 220, 22).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Close"),
                 button -> this.onClose())
-                .bounds(center - 110, top + 155, 220, 22).build());
+                .bounds(center - 110, top + 180, 220, 22).build());
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         super.extractRenderState(graphics);
         graphics.centeredText(this.font, this.title, this.width / 2, 18, 0xFFFFFFFF);
-        graphics.centeredText(this.font, Component.literal("Choose a kit and tier to configure practice."),
+        graphics.centeredText(this.font, Component.literal("Configure practice and open your kit presets."),
                 this.width / 2, 31, 0xFFB8B8B8);
     }
 }
