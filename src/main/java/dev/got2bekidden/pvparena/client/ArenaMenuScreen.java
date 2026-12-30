@@ -73,12 +73,7 @@ public final class ArenaMenuScreen extends Screen {
             return;
         }
         PvPKit kit = PvPKit.all().get(selectedKit);
-        String command = switch (kit) {
-            case NETH_POT -> "neth_pot";
-            case SWORD_AXE -> "sword_axe";
-            default -> kit.name().toLowerCase(java.util.Locale.ROOT);
-        };
-        client.getConnection().sendCommand("kit " + command);
+        client.getConnection().sendCommand("kit " + kit.commandId());
     }
 
     @Override
