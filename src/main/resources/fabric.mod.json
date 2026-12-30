@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "pvparena",
-  "version": "$"+"{version}",
+  "version": "${version}",
   "name": "PvP Bot Arena",
   "description": "A Minecraft PvP training arena with configurable kits, tiers, and player-profile imports.",
   "authors": ["Got2bekiddenTTV"],
