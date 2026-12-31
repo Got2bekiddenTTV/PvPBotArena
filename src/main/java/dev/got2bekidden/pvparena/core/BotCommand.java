@@ -100,7 +100,7 @@ public final class BotCommand {
             return 0;
         }
 
-        ServerLevel level = owner.serverLevel();
+        ServerLevel level = (ServerLevel) owner.level();
         UUID uuid = UUID.randomUUID();
         FakePlayer bot = FakePlayer.get(level, new GameProfile(uuid, requestedName));
         Vec3 look = owner.getLookAngle();
@@ -183,7 +183,6 @@ public final class BotCommand {
             double attackRange = state.style == BotStyle.AGGRESSIVE ? 2.9 : 3.2;
             if (distance <= attackRange && tick >= state.nextAttackTick) {
                 bot.attack(target);
-                bot.swing(InteractionHand.MAIN_HAND);
                 int cooldown = Math.max(5, 19 - state.difficulty);
                 if (state.style == BotStyle.COMBO) cooldown = Math.max(4, cooldown - 3);
                 if (state.style == BotStyle.DEFENSIVE) cooldown += 4;
